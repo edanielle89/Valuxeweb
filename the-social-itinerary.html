@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Social Itinerary | Luxury Virtual Assistance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@300;400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #faf7f4;
+    --white: #ffffff;
+    --blush: #f0d9d0;
+    --blush-deep: #e8c5b8;
+    --nude: #d4b8a8;
+    --gold: #c9a96e;
+    --gold-light: #e8d5b0;
+    --gold-dark: #a8843a;
+    --text-dark: #2a1f1a;
+    --text-mid: #5a4a42;
+    --text-light: #9a8880;
+    --shadow: rgba(180, 140, 110, 0.15);
+    --shadow-deep: rgba(42, 31, 26, 0.12);
+    --glow: rgba(201, 169, 110, 0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* LOADING SCREEN */
+  #loader {
+    position: fixed; inset: 0;
+    background: var(--cream);
+    z-index: 9999;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+  .loader-logo {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    color: var(--gold);
+    animation: fadeUp 0.8s ease forwards;
+    opacity: 0;
+  }
+  .loader-line {
+    width: 60px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin-top: 20px;
+    animation: expandLine 1.2s ease 0.3s forwards;
+    transform: scaleX(0);
+  }
+  .loader-sub {
+    font-family: 'Jost', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-top: 14px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.5s forwards;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes expandLine {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 0 5%;
+    height: 76px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(250, 247, 244, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(201, 169, 110, 0.15);
+    transition: all 0.3s ease;
+  }
+  nav.scrolled {
+    height: 64px;
+    box-shadow: 0 4px 30px var(--shadow);
+  }
+  .nav-logo {
+    font-family: 'Great Vibes', cursive;
+    font-size: 1.9rem;
+    color: var(--gold-dark);
+    text-decoration: none;
+    letter-spacing: 0.02em;
+  }
+  .nav-links {
+    display: flex; align-items: center; gap: 2.2rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Jost', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-mid);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0; right: 0;
+    height: 1px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold-dark); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+  .nav-cta {
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: white !important;
+    padding: 10px 22px;
+    border-radius: 30px;
+    font-size: 0.68rem !important;
+    letter-spacing: 0.2em;
+    transition: all 0.3s !important;
+    box-shadow: 0 4px 15px rgba(201, 169, 110, 0.35);
+  }
+  .nav-cta:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 25px rgba(201, 169, 110, 0.5) !important;
+  }
+  .nav-cta::after { display: none !important; }
+  .hamburger {
+    display: none; flex-direction: column; gap: 5px; cursor: pointer; border: none; background: none;
+  }
+  .hamburger span {
+    width: 24px; height: 1.5px; background: var(--gold-dark); transition: all 0.3s;
+  }
+
+  /* GLOBAL STYLES */
+  section { position: relative; }
+
+  .gold-divider {
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg, transparent 0%, var(--gold-light) 20%, var(--gold) 50%, var(--gold-light) 80%, transparent 100%);
+    margin: 0;
+  }
+
+  .section-label {
+    font-family: 'Jost', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 500;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4.5vw, 3.5rem);
+    font-weight: 400;
+    color: var(--text-dark);
+    line-height: 1.15;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title em {
+    font-style: italic;
+    color: var(--gold-dark);
+  }
+
+  .section-subtitle {
+    font-size: 0.92rem;
+    line-height: 1.85;
+    color: var(--text-light);
+    max-width: 560px;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+    color: white;
+    padding: 14px 32px;
+    border-radius: 40px;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: 500;
+    border: none; cursor: pointer;
+    box-shadow: 0 6px 25px rgba(201, 169, 110, 0.4);
+    transition: all 0.3s ease;
+    white-space: nowrap;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 35px rgba(201, 169, 110, 0.5);
+  }
+
+  .btn-outline {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent;
+    color: var(--gold-dark);
+    padding: 13px 32px;
+    border-radius: 40px;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: 500;
+    border: 1.5px solid var(--gold);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+  }
+  .btn-outline:hover {
+    background: var(--gold);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(201, 169, 110, 0.35);
+  }
+
+  .img-placeholder {
+    background: linear-gradient(135deg, var(--blush) 0%, var(--blush-deep) 50%, var(--nude) 100%);
+    border-radius: 16px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .img-placeholder::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.15) 50%, transparent 70%);
+    background-size: 200% 200%;
+    animation: shimmer 3s ease infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% -200%; }
+    100% { background-position: 200% 200%; }
+  }
+  .img-placeholder-icon { font-size: 2rem; opacity: 0.5; }
+  .img-placeholder-text {
+    font-family: 'Jost', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text-mid);
+    opacity: 0.7;
+    font-weight: 500;
+  }
+
+  /* FADE IN ANIMATION */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .fade-in-delay-1 { transition-delay: 0.1s; }
+  .fade-in-delay-2 { transition-delay: 0.2s; }
+  .fade-in-delay-3 { transition-delay: 0.3s; }
+  .fade-in-delay-4 { transition-delay: 0.4s; }
+
+  /* ===== HERO ===== */
+  #hero {
+    min-height: 100vh;
+    padding-top: 76px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    background: linear-gradient(160deg, var(--white) 0%, var(--cream) 40%, var(--blush) 100%);
+    overflow: hidden;
+    position: relative;
+  }
+  #hero::before {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(201, 169, 110, 0.12) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  #hero::after {
+    content: '';
+    position: absolute;
+    bottom: -150px; left: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(240, 217, 208, 0.5) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-content {
+    padding: 5% 5% 5% 8%;
+    position: relative; z-index: 2;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 500;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.8s ease 1.2s both;
+  }
+  .hero-eyebrow::before, .hero-eyebrow::after {
+    content: '';
+    width: 30px; height: 1px;
+    background: var(--gold);
+    opacity: 0.6;
+  }
+  .hero-headline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.8rem, 5.5vw, 5rem);
+    font-weight: 400;
+    line-height: 1.08;
+    color: var(--text-dark);
+    margin-bottom: 1.8rem;
+    animation: fadeUp 0.8s ease 1.4s both;
+  }
+  .hero-headline em {
+    font-style: italic;
+    color: var(--gold-dark);
+    display: block;
+  }
+  .hero-sub {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--text-mid);
+    max-width: 480px;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+    margin-bottom: 2.8rem;
+    animation: fadeUp 0.8s ease 1.6s both;
+  }
+  .hero-buttons {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    animation: fadeUp 0.8s ease 1.8s both;
+  }
+  .hero-stats {
+    display: flex; gap: 3rem;
+    margin-top: 4rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid rgba(201, 169, 110, 0.25);
+    animation: fadeUp 0.8s ease 2s both;
+  }
+  .hero-stat-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem;
+    font-weight: 400;
+    color: var(--gold-dark);
+    display: block;
+    line-height: 1;
+  }
+  .hero-stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    font-weight: 500;
+    display: block;
+    margin-top: 4px;
+  }
+  .hero-visual {
+    padding: 5% 8% 5% 3%;
+    display: flex; flex-direction: column; gap: 20px;
+    position: relative; z-index: 2;
+    animation: fadeUp 0.8s ease 1.5s both;
+  }
+  .hero-main-img {
+    width: 100%;
+    aspect-ratio: 3/4;
+    max-height: 580px;
+  }
+  .hero-accent-cards {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .hero-accent-img { aspect-ratio: 4/3; }
+
+  .floating-badge {
+    position: absolute;
+    background: white;
+    border-radius: 50px;
+    padding: 12px 20px;
+    box-shadow: 0 10px 40px var(--shadow-deep);
+    display: flex; align-items: center; gap: 10px;
+    animation: float 3s ease-in-out infinite;
+  }
+  .floating-badge.left {
+    left: -20px; bottom: 30%;
+  }
+  .floating-badge.top-right {
+    right: 30px; top: 15%;
+    animation-delay: 1.5s;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .badge-icon { font-size: 1.2rem; }
+  .badge-text { font-size: 0.7rem; letter-spacing: 0.05em; color: var(--text-mid); font-weight: 500; }
+  .badge-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem; font-weight: 600;
+    color: var(--gold-dark);
+  }
+
+  /* ===== MARQUEE STRIP ===== */
+  .marquee-strip {
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    padding: 16px 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .marquee-track {
+    display: flex; gap: 0;
+    animation: marquee 25s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee-item {
+    display: inline-flex; align-items: center; gap: 20px;
+    padding: 0 30px;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.9);
+    font-weight: 500;
+  }
+  .marquee-dot { width: 4px; height: 4px; background: rgba(255,255,255,0.5); border-radius: 50%; }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ===== ABOUT ===== */
+  #about {
+    padding: 120px 8%;
+    background: var(--white);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8%;
+    align-items: center;
+  }
+  .about-visual { position: relative; }
+  .about-main-img {
+    width: 100%;
+    aspect-ratio: 3/4;
+    max-height: 620px;
+    border-radius: 20px;
+    border-radius: 60% 40% 55% 45% / 50% 45% 55% 50%;
+  }
+  .about-accent {
+    position: absolute;
+    right: -30px; bottom: 60px;
+    width: 45%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 8px solid var(--cream);
+    box-shadow: 0 20px 60px var(--shadow-deep);
+  }
+  .about-decor {
+    position: absolute;
+    top: -20px; left: -20px;
+    width: 120px; height: 120px;
+    border: 1px solid var(--gold-light);
+    border-radius: 50%;
+    opacity: 0.5;
+  }
+  .about-content { padding: 20px 0; }
+  .about-mission {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+    font-style: italic;
+    color: var(--gold-dark);
+    line-height: 1.7;
+    margin-bottom: 2rem;
+    padding-left: 20px;
+    border-left: 2px solid var(--gold-light);
+  }
+  .about-body {
+    font-size: 0.9rem;
+    line-height: 1.9;
+    color: var(--text-mid);
+    margin-bottom: 1.4rem;
+    font-weight: 300;
+  }
+  .signature {
+    font-family: 'Great Vibes', cursive;
+    font-size: 3rem;
+    color: var(--gold-dark);
+    margin: 2rem 0 0.5rem;
+    display: block;
+  }
+  .about-pillars {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px; margin-top: 2rem;
+  }
+  .pillar-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 16px;
+    background: var(--cream);
+    border-radius: 12px;
+  }
+  .pillar-icon { font-size: 1.2rem; flex-shrink: 0; }
+  .pillar-text { font-size: 0.8rem; color: var(--text-mid); line-height: 1.5; font-weight: 400; }
+
+  /* ===== SERVICES ===== */
+  #services {
+    padding: 120px 8%;
+    background: linear-gradient(180deg, var(--cream) 0%, var(--blush) 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  #services::before {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, var(--glow) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .services-header { text-align: center; max-width: 600px; margin: 0 auto 4rem; }
+  .services-header .section-subtitle { margin: 0 auto; }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .service-card {
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 32px 28px;
+    border: 1px solid rgba(201, 169, 110, 0.15);
+    box-shadow: 0 8px 30px var(--shadow);
+    transition: all 0.4s ease;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201, 169, 110, 0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .service-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px var(--shadow-deep);
+    border-color: rgba(201, 169, 110, 0.35);
+  }
+  .service-card:hover::before { opacity: 1; }
+  .service-icon {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, var(--blush), var(--gold-light));
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 4px 15px rgba(201, 169, 110, 0.2);
+  }
+  .service-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: var(--text-dark);
+    margin-bottom: 0.7rem;
+    line-height: 1.2;
+  }
+  .service-desc {
+    font-size: 0.83rem;
+    line-height: 1.75;
+    color: var(--text-light);
+    font-weight: 300;
+  }
+  .service-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+    font-weight: 500;
+    margin-top: 1.2rem;
+    text-decoration: none;
+    transition: gap 0.3s;
+  }
+  .service-link:hover { gap: 10px; }
+
+  /* ===== CTA BANNER ===== */
+  .cta-banner {
+    background: linear-gradient(135deg, var(--text-dark) 0%, #3d2d24 50%, #2a1f1a 100%);
+    padding: 80px 8%;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-banner::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9a96e' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .cta-banner-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 400;
+    color: white;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  .cta-banner-title em { color: var(--gold-light); font-style: italic; }
+  .cta-banner-sub {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.65);
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    position: relative;
+  }
+  .cta-banner-buttons {
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    position: relative;
+  }
+  .btn-white {
+    background: white;
+    color: var(--text-dark);
+    padding: 14px 32px;
+    border-radius: 40px;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: 500;
+    border: none; cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-white:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+
+  /* ===== PRICING ===== */
+  #pricing {
+    padding: 120px 8%;
+    background: var(--white);
+  }
+  .pricing-header { text-align: center; max-width: 600px; margin: 0 auto 5rem; }
+  .pricing-header .section-subtitle { margin: 0 auto; }
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .pricing-card {
+    border-radius: 24px;
+    padding: 44px 36px;
+    position: relative;
+    transition: transform 0.4s ease;
+    border: 1px solid rgba(201, 169, 110, 0.2);
+  }
+  .pricing-card:hover { transform: translateY(-6px); }
+  .pricing-card.standard {
+    background: var(--cream);
+  }
+  .pricing-card.featured {
+    background: linear-gradient(160deg, var(--text-dark) 0%, #3d2d24 100%);
+    border-color: var(--gold);
+    transform: scale(1.04);
+    box-shadow: 0 30px 80px var(--shadow-deep);
+  }
+  .pricing-card.featured:hover { transform: scale(1.04) translateY(-6px); }
+  .popular-badge {
+    position: absolute;
+    top: -14px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: white;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 6px 20px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .pricing-tier {
+    font-family: 'Jost', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 0.8rem;
+  }
+  .pricing-card.standard .pricing-tier { color: var(--gold); }
+  .pricing-card.featured .pricing-tier { color: var(--gold-light); }
+  .pricing-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+  }
+  .pricing-card.standard .pricing-name { color: var(--text-dark); }
+  .pricing-card.featured .pricing-name { color: white; }
+  .pricing-tagline {
+    font-size: 0.8rem;
+    line-height: 1.6;
+    margin-bottom: 1.8rem;
+    font-weight: 300;
+  }
+  .pricing-card.standard .pricing-tagline { color: var(--text-light); }
+  .pricing-card.featured .pricing-tagline { color: rgba(255,255,255,0.65); }
+  .pricing-amount {
+    display: flex; align-items: flex-start; gap: 4px;
+    margin-bottom: 0.3rem;
+  }
+  .price-currency {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    padding-top: 8px;
+  }
+  .price-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.8rem;
+    font-weight: 300;
+    line-height: 1;
+  }
+  .price-period {
+    font-size: 0.75rem;
+    font-weight: 300;
+    align-self: flex-end;
+    padding-bottom: 10px;
+    letter-spacing: 0.05em;
+  }
+  .pricing-card.standard .price-currency,
+  .pricing-card.standard .price-number,
+  .pricing-card.standard .price-period { color: var(--text-dark); }
+  .pricing-card.featured .price-currency,
+  .pricing-card.featured .price-number,
+  .pricing-card.featured .price-period { color: white; }
+  .pricing-placeholder {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 1.8rem;
+    padding: 8px 0;
+  }
+  .pricing-card.standard .pricing-placeholder { color: var(--text-light); }
+  .pricing-card.featured .pricing-placeholder { color: rgba(255,255,255,0.5); }
+  .pricing-divider {
+    height: 1px;
+    margin-bottom: 1.8rem;
+  }
+  .pricing-card.standard .pricing-divider { background: rgba(201, 169, 110, 0.2); }
+  .pricing-card.featured .pricing-divider { background: rgba(255,255,255,0.15); }
+  .pricing-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 2.5rem; }
+  .pricing-features li {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 0.83rem;
+    line-height: 1.5;
+    font-weight: 300;
+  }
+  .pricing-card.standard .pricing-features li { color: var(--text-mid); }
+  .pricing-card.featured .pricing-features li { color: rgba(255,255,255,0.85); }
+  .feature-check {
+    width: 18px; height: 18px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-size: 0.55rem;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ===== TESTIMONIALS ===== */
+  #testimonials {
+    padding: 120px 8%;
+    background: linear-gradient(180deg, var(--blush) 0%, var(--cream) 100%);
+    overflow: hidden;
+  }
+  .testimonials-header { text-align: center; max-width: 580px; margin: 0 auto 4rem; }
+  .testimonials-header .section-subtitle { margin: 0 auto; }
+  .testimonials-track-wrap { overflow: hidden; }
+  .testimonials-track {
+    display: flex; gap: 24px;
+    animation: scrollTestimonials 30s linear infinite;
+    width: max-content;
+  }
+  .testimonials-track:hover { animation-play-state: paused; }
+  @keyframes scrollTestimonials {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .testimonial-card {
+    background: white;
+    border-radius: 20px;
+    padding: 36px 32px;
+    width: 380px;
+    flex-shrink: 0;
+    box-shadow: 0 8px 30px var(--shadow);
+    border: 1px solid rgba(201, 169, 110, 0.12);
+    position: relative;
+  }
+  .testimonial-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 4rem;
+    color: var(--gold-light);
+    line-height: 0.8;
+    margin-bottom: 0.5rem;
+    font-weight: 400;
+  }
+  .testimonial-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-style: italic;
+    line-height: 1.7;
+    color: var(--text-mid);
+    margin-bottom: 1.5rem;
+  }
+  .testimonial-stars {
+    display: flex; gap: 4px; margin-bottom: 1.2rem;
+    color: var(--gold);
+    font-size: 0.85rem;
+  }
+  .testimonial-author {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .author-avatar {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .author-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-dark);
+    letter-spacing: 0.03em;
+  }
+  .author-biz {
+    font-size: 0.72rem;
+    color: var(--gold);
+    font-weight: 400;
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== PORTFOLIO ===== */
+  #portfolio {
+    padding: 120px 8%;
+    background: var(--white);
+  }
+  .portfolio-header { max-width: 580px; margin-bottom: 4rem; }
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 16px;
+  }
+  .portfolio-item-1 { grid-row: span 2; }
+  .portfolio-item { border-radius: 16px; overflow: hidden; position: relative; }
+  .portfolio-item .img-placeholder { height: 100%; min-height: 200px; border-radius: 16px; }
+  .portfolio-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(42, 31, 26, 0.7), transparent);
+    border-radius: 16px;
+    opacity: 0;
+    transition: opacity 0.4s;
+    display: flex; align-items: flex-end; padding: 24px;
+  }
+  .portfolio-item:hover .portfolio-overlay { opacity: 1; }
+  .portfolio-overlay-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    color: white;
+    font-style: italic;
+    letter-spacing: 0.05em;
+  }
+  .portfolio-stats {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 16px; margin-top: 3rem;
+  }
+  .stat-card {
+    background: var(--cream);
+    border-radius: 16px;
+    padding: 28px 24px;
+    text-align: center;
+    border: 1px solid rgba(201, 169, 110, 0.15);
+    transition: transform 0.3s;
+  }
+  .stat-card:hover { transform: translateY(-4px); }
+  .stat-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem;
+    font-weight: 400;
+    color: var(--gold-dark);
+    display: block;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    font-weight: 500;
+  }
+
+  /* ===== WHY US ===== */
+  #why-us {
+    padding: 120px 8%;
+    background: linear-gradient(135deg, var(--text-dark) 0%, #3a2920 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  #why-us::before {
+    content: '';
+    position: absolute;
+    top: -150px; right: -150px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(201, 169, 110, 0.1), transparent 70%);
+    border-radius: 50%;
+  }
+  #why-us::after {
+    content: '';
+    position: absolute;
+    bottom: -150px; left: -150px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(240, 217, 208, 0.05), transparent 70%);
+    border-radius: 50%;
+  }
+  .why-us-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8%;
+    align-items: center;
+    position: relative; z-index: 2;
+  }
+  .why-us-content .section-label { color: var(--gold-light); }
+  .why-us-content .section-title { color: white; }
+  .why-us-content .section-subtitle { color: rgba(255,255,255,0.6); }
+  .why-us-body {
+    font-size: 0.9rem;
+    line-height: 1.9;
+    color: rgba(255,255,255,0.65);
+    font-weight: 300;
+    margin: 1.5rem 0 2.5rem;
+  }
+  .why-us-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  }
+  .why-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(201, 169, 110, 0.2);
+    border-radius: 16px;
+    padding: 24px 20px;
+    transition: all 0.3s;
+  }
+  .why-card:hover {
+    background: rgba(201, 169, 110, 0.1);
+    border-color: rgba(201, 169, 110, 0.4);
+    transform: translateY(-4px);
+  }
+  .why-icon { font-size: 1.6rem; margin-bottom: 10px; }
+  .why-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: white;
+    margin-bottom: 6px;
+  }
+  .why-desc {
+    font-size: 0.78rem;
+    line-height: 1.65;
+    color: rgba(255,255,255,0.55);
+    font-weight: 300;
+  }
+  .why-visual { position: relative; }
+  .why-main-img {
+    width: 100%;
+    aspect-ratio: 4/5;
+    border-radius: 24px;
+    border: 2px solid rgba(201, 169, 110, 0.2);
+  }
+  .why-badge {
+    position: absolute;
+    bottom: 40px; left: -40px;
+    background: white;
+    border-radius: 16px;
+    padding: 20px 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: float 4s ease-in-out infinite;
+  }
+  .why-badge-icon { font-size: 1.8rem; margin-bottom: 4px; }
+  .why-badge-text { font-size: 0.72rem; color: var(--text-mid); font-weight: 500; letter-spacing: 0.05em; }
+  .why-badge-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    color: var(--gold-dark);
+    font-weight: 400;
+  }
+
+  /* ===== FAQ ===== */
+  #faq {
+    padding: 120px 8%;
+    background: var(--cream);
+  }
+  .faq-inner {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 8%;
+    align-items: start;
+  }
+  .faq-sidebar { position: sticky; top: 100px; }
+  .faq-sidebar-img {
+    width: 100%;
+    aspect-ratio: 3/4;
+    border-radius: 20px;
+    margin-top: 2rem;
+  }
+  .faq-list { display: flex; flex-direction: column; gap: 12px; }
+  .faq-item {
+    background: white;
+    border-radius: 14px;
+    border: 1px solid rgba(201, 169, 110, 0.15);
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+  .faq-item:hover { border-color: rgba(201, 169, 110, 0.35); }
+  .faq-question {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 22px 24px;
+    background: none; border: none; cursor: pointer;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--text-dark);
+    text-align: left;
+    transition: color 0.3s;
+  }
+  .faq-question:hover { color: var(--gold-dark); }
+  .faq-icon {
+    width: 28px; height: 28px;
+    background: var(--cream);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+    transition: all 0.3s;
+    color: var(--gold-dark);
+  }
+  .faq-item.open .faq-icon {
+    background: var(--gold);
+    color: white;
+    transform: rotate(45deg);
+  }
+  .faq-answer {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.4s ease;
+    font-size: 0.87rem;
+    line-height: 1.8;
+    color: var(--text-light);
+    font-weight: 300;
+    padding: 0 24px;
+  }
+  .faq-item.open .faq-answer {
+    max-height: 200px;
+    padding: 0 24px 22px;
+  }
+
+  /* ===== CONTACT ===== */
+  #contact {
+    padding: 120px 8%;
+    background: linear-gradient(160deg, var(--white), var(--blush));
+  }
+  .contact-inner {
+    display: grid; grid-template-columns: 1fr 1.3fr; gap: 8%; align-items: start;
+  }
+  .contact-info .section-subtitle { max-width: 400px; }
+  .contact-details { margin-top: 2.5rem; display: flex; flex-direction: column; gap: 20px; }
+  .contact-detail-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 20px;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid rgba(201, 169, 110, 0.15);
+    transition: all 0.3s;
+    text-decoration: none;
+  }
+  .contact-detail-item:hover {
+    border-color: var(--gold);
+    transform: translateX(4px);
+  }
+  .contact-detail-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--blush), var(--gold-light));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .contact-detail-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    font-weight: 500;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .contact-detail-value {
+    font-size: 0.87rem;
+    color: var(--text-dark);
+    font-weight: 400;
+  }
+  .social-links { display: flex; gap: 12px; margin-top: 2rem; }
+  .social-link {
+    width: 44px; height: 44px;
+    background: white;
+    border: 1px solid rgba(201, 169, 110, 0.25);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    text-decoration: none;
+    transition: all 0.3s;
+    color: var(--text-mid);
+  }
+  .social-link:hover {
+    background: var(--gold);
+    border-color: var(--gold);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(201, 169, 110, 0.35);
+  }
+  .contact-form {
+    background: white;
+    border-radius: 24px;
+    padding: 48px 44px;
+    box-shadow: 0 20px 80px var(--shadow-deep);
+    border: 1px solid rgba(201, 169, 110, 0.12);
+  }
+  .form-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+    color: var(--text-dark);
+    margin-bottom: 0.5rem;
+  }
+  .form-subtitle {
+    font-size: 0.83rem;
+    color: var(--text-light);
+    font-weight: 300;
+    margin-bottom: 2rem;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .form-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-mid);
+    font-weight: 500;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 14px 18px;
+    border: 1.5px solid rgba(201, 169, 110, 0.2);
+    border-radius: 10px;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.87rem;
+    color: var(--text-dark);
+    background: var(--cream);
+    outline: none;
+    transition: all 0.3s;
+    -webkit-appearance: none;
+  }
+  .form-input::placeholder, .form-textarea::placeholder { color: var(--text-light); }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--gold);
+    background: white;
+    box-shadow: 0 0 0 4px rgba(201, 169, 110, 0.1);
+  }
+  .form-textarea { height: 120px; resize: vertical; }
+  .form-submit { width: 100%; margin-top: 8px; justify-content: center; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--text-dark);
+    padding: 80px 8% 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  footer::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .footer-inner {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 5%;
+    margin-bottom: 60px;
+  }
+  .footer-brand-logo {
+    font-family: 'Great Vibes', cursive;
+    font-size: 2.5rem;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 1rem;
+  }
+  .footer-brand-desc {
+    font-size: 0.83rem;
+    line-height: 1.8;
+    color: rgba(255,255,255,0.5);
+    font-weight: 300;
+    margin-bottom: 1.5rem;
+    max-width: 300px;
+  }
+  .footer-social { display: flex; gap: 10px; }
+  .footer-social-link {
+    width: 38px; height: 38px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(201, 169, 110, 0.2);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    text-decoration: none;
+    color: rgba(255,255,255,0.6);
+    transition: all 0.3s;
+  }
+  .footer-social-link:hover {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: white;
+    transform: translateY(-2px);
+  }
+  .footer-col-title {
+    font-family: 'Jost', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+  }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-links a {
+    font-size: 0.83rem;
+    color: rgba(255,255,255,0.55);
+    text-decoration: none;
+    font-weight: 300;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--gold-light); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 30px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+  }
+  .footer-copy {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.4);
+    font-weight: 300;
+    letter-spacing: 0.05em;
+  }
+  .footer-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.9rem;
+    font-style: italic;
+    color: rgba(201, 169, 110, 0.6);
+  }
+
+  /* MOBILE NAV OVERLAY */
+  .nav-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(250, 247, 244, 0.98);
+    backdrop-filter: blur(20px);
+    z-index: 999;
+    flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 2.5rem;
+    padding: 2rem;
+  }
+  .nav-overlay.open { display: flex; }
+  .nav-overlay a {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem;
+    font-weight: 400;
+    color: var(--text-dark);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .nav-overlay a:hover { color: var(--gold-dark); }
+  .nav-overlay-close {
+    position: absolute; top: 24px; right: 24px;
+    font-size: 1.5rem; cursor: pointer; background: none; border: none;
+    color: var(--text-mid);
+  }
+
+  /* MOBILE */
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    #hero { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    .hero-content { padding: 8% 6%; }
+    #about { grid-template-columns: 1fr; gap: 3rem; padding: 80px 6%; }
+    .about-visual { display: none; }
+    .about-pillars { grid-template-columns: 1fr; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .pricing-card.featured { transform: none; }
+    .pricing-card.featured:hover { transform: translateY(-6px); }
+    .why-us-inner { grid-template-columns: 1fr; }
+    .why-visual { display: none; }
+    .faq-inner { grid-template-columns: 1fr; }
+    .faq-sidebar-img { display: none; }
+    .contact-inner { grid-template-columns: 1fr; }
+    .contact-form { padding: 32px 24px; }
+    .footer-inner { grid-template-columns: 1fr 1fr; gap: 3rem; }
+    .portfolio-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+    .portfolio-item-1 { grid-column: span 2; grid-row: auto; }
+    .portfolio-stats { grid-template-columns: 1fr 1fr; }
+    .why-us-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .services-grid { grid-template-columns: 1fr 1fr; }
+    section { padding-left: 6%; padding-right: 6%; }
+    #services { padding: 80px 6%; }
+    #pricing { padding: 80px 6%; }
+    #testimonials { padding: 80px 6%; }
+    #portfolio { padding: 80px 6%; }
+    #why-us { padding: 80px 6%; }
+    #faq { padding: 80px 6%; }
+    #contact { padding: 80px 6%; }
+    footer { padding: 60px 6% 32px; }
+  }
+  @media (max-width: 600px) {
+    .services-grid { grid-template-columns: 1fr; }
+    .portfolio-stats { grid-template-columns: 1fr 1fr; }
+    .footer-inner { grid-template-columns: 1fr; }
+    .hero-headline { font-size: clamp(2.2rem, 9vw, 3rem); }
+    .hero-stats { flex-direction: column; gap: 1.5rem; }
+    .portfolio-grid { grid-template-columns: 1fr; }
+    .portfolio-item-1 { grid-column: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">The Social Itinerary</div>
+  <div class="loader-line"></div>
+  <div class="loader-sub">Luxury Virtual Assistance</div>
+</div>
+
+<!-- MOBILE NAV -->
+<div class="nav-overlay" id="navOverlay">
+  <button class="nav-overlay-close" onclick="closeNav()">✕</button>
+  <a href="#about" onclick="closeNav()">About</a>
+  <a href="#services" onclick="closeNav()">Services</a>
+  <a href="#pricing" onclick="closeNav()">Pricing</a>
+  <a href="#portfolio" onclick="closeNav()">Portfolio</a>
+  <a href="#testimonials" onclick="closeNav()">Testimonials</a>
+  <a href="#faq" onclick="closeNav()">FAQ</a>
+  <a href="#contact" onclick="closeNav()" class="btn-primary" style="font-family:'Jost',sans-serif;font-size:0.8rem;letter-spacing:0.2em;">Book a Call</a>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">The Social Itinerary</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#portfolio">Portfolio</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#contact" class="nav-cta">Book a Discovery Call</a></li>
+  </ul>
+  <button class="hamburger" onclick="openNav()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow">Luxury Virtual Assistance</div>
+    <h1 class="hero-headline">
+      Luxury Support for Women Building
+      <em>Soft, Successful Lives.</em>
+    </h1>
+    <p class="hero-sub">You built something beautiful. Now let's keep it organized, visible, and growing. The Social Itinerary handles the behind-the-scenes so you can focus on what you were born to do.</p>
+    <div class="hero-buttons">
+      <a href="#contact" class="btn-primary">✦ Book a Discovery Call</a>
+      <a href="#services" class="btn-outline">View Services</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <span class="hero-stat-number">50+</span>
+        <span class="hero-stat-label">Happy Clients</span>
+      </div>
+      <div>
+        <span class="hero-stat-number">3+</span>
+        <span class="hero-stat-label">Years Experience</span>
+      </div>
+      <div>
+        <span class="hero-stat-number">100%</span>
+        <span class="hero-stat-label">Dedicated Support</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="img-placeholder hero-main-img" style="border-radius: 40px 12px 40px 12px;">
+      <div class="img-placeholder-icon">📸</div>
+      <div class="img-placeholder-text">Your Hero Brand Photo</div>
+    </div>
+    <div class="floating-badge left">
+      <div>
+        <div class="badge-num">✦</div>
+        <div class="badge-text">Premium Service</div>
+      </div>
+    </div>
+    <div class="floating-badge top-right">
+      <div class="badge-icon">⭐</div>
+      <div>
+        <div class="badge-num">5.0</div>
+        <div class="badge-text">Avg. Client Rating</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-track">
+    <div class="marquee-item">Social Media Management <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Content Planning <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Email Management <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Calendar Coordination <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Canva Graphics <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Digital Support <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Administrative Assistance <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Affiliate Marketing <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Social Media Management <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Content Planning <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Email Management <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Calendar Coordination <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Canva Graphics <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Digital Support <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Administrative Assistance <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Affiliate Marketing <span class="marquee-dot"></span></div>
+  </div>
+</div>
+
+<!-- ===== ABOUT ===== -->
+<section id="about">
+  <div class="about-visual fade-in">
+    <div class="img-placeholder about-main-img">
+      <div class="img-placeholder-icon">👤</div>
+      <div class="img-placeholder-text">Your Portrait Photo</div>
+    </div>
+    <div class="img-placeholder about-accent">
+      <div class="img-placeholder-icon">☕</div>
+      <div class="img-placeholder-text">Lifestyle Photo</div>
+    </div>
+    <div class="about-decor"></div>
+  </div>
+
+  <div class="about-content">
+    <span class="section-label">About The Social Itinerary</span>
+    <h2 class="section-title fade-in">More Than a VA —<br>Your <em>Strategic Partner</em></h2>
+    <p class="about-mission">"Every successful woman deserves a team behind her. I created The Social Itinerary to be exactly that — refined, reliable, and ready to help you grow."</p>
+    <p class="about-body fade-in">Welcome to The Social Itinerary — a luxury virtual assistance brand designed for the busy entrepreneur, the rising influencer, and the visionary woman who has no shortage of dreams, only hours in the day.</p>
+    <p class="about-body fade-in fade-in-delay-1">I believe that the most successful brands are run by women who are fully present, deeply focused, and beautifully supported. That's where I come in. From managing your inbox to crafting your content strategy, I handle the operational and digital details so you can pour your energy where it matters most — into your vision, your clients, and your life.</p>
+    <p class="about-body fade-in fade-in-delay-2">This isn't just virtual assistance. It's a white-glove service built around your brand, your goals, and your growth.</p>
+    <span class="signature fade-in fade-in-delay-3">The Social Itinerary</span>
+    <div class="about-pillars fade-in fade-in-delay-3">
+      <div class="pillar-item"><span class="pillar-icon">✦</span><span class="pillar-text"><strong>Mission-Driven</strong><br>Supporting women-led brands with intention</span></div>
+      <div class="pillar-item"><span class="pillar-icon">🌸</span><span class="pillar-text"><strong>Boutique Experience</strong><br>Personalized service, never cookie-cutter</span></div>
+      <div class="pillar-item"><span class="pillar-icon">💼</span><span class="pillar-text"><strong>Results-Focused</strong><br>Every task moves your business forward</span></div>
+      <div class="pillar-item"><span class="pillar-icon">✉️</span><span class="pillar-text"><strong>Always Communicating</strong><br>You'll never wonder what's happening</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="gold-divider"></div>
+
+<!-- ===== SERVICES ===== -->
+<section id="services">
+  <div class="services-header">
+    <span class="section-label">What We Offer</span>
+    <h2 class="section-title fade-in">Services Designed to <em>Elevate</em> Your Brand</h2>
+    <p class="section-subtitle fade-in fade-in-delay-1">From your inbox to your Instagram, we handle every corner of your business with discretion, creativity, and a luxury touch.</p>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card fade-in">
+      <div class="service-icon">📱</div>
+      <div class="service-name">Social Media Management</div>
+      <p class="service-desc">Full-service social media management across your platforms — posting, scheduling, strategy, and community-building so your online presence stays consistent and captivating.</p>
+      <a href="#contact" class="service-link">Inquire ›</a>
+    </div>
+    <div class="service-card fade-in fade-in-delay-1">
+      <div class="service-icon">🗓️</div>
+      <div class="service-name">Content Planning</div>
+      <p class="service-desc">Strategic content calendars crafted around your brand voice, audience, and goals. Never scramble for post ideas again — your content is planned, polished, and ready.</p>
+      <a href="#contact" class="service-link">Inquire ›</a>
+    </div>
+    <div class="service-card fade-in fade-in-delay-2">
+      <div class="service-icon">✉️</div>
+      <div class="service-name">Email Management</div>
+      <p class="service-desc">Inbox zero, achieved. We organize, filter, draft, and respond to emails on your behalf, ensuring nothing slips through the cracks while your time stays protected.</p>
+      <a href="#contact" class="service-link">Inquire ›</a>
+    </div>
+    <div class="service-card fade-in fade-in-delay-3">
+      <div class="service-icon">💬</div>
+      <div class="service-name">Customer Support</div>
+      <p class="service-desc">Premium, on-brand customer communication that keeps your clients feeling seen, heard, and valued — from first inquiry to loyal, raving fan.</p>
+      <a href="#contact" class="service-link">Inquire ›</a>
+    </div>
+    <div class="service-card fade-in">
+      <div class="service-icon">📅</div>
+      <div class="service-name">Calendar Management</div>
+      <p class="service-desc">Seamless scheduling, appointment coordination, and time blocking so you move through your days with ease, focus, and absolutely zero calendar chaos.</p>
+      <a href="#contact" class="service-link">Inquire ›</a>
+    </div>
+    <div class="service-card fade-in fade-in-delay-1">
+      <div class="service-icon">🎨</div>
+      <div class="service-name">Canva Graphics</div>
+      <p class="service-desc">Beautifully branded graphics for posts, stories, pins, presentations, and more. Every design crafted to feel elevated, cohesive, and unmistakably you.</p>
+      <a href="#contact" class="service-link">Inquire ›</a>
+    </div>
+    <div class="service-card fade-in fade-in-delay-2">
+      <div class="service-icon">🔗</div>
+      <div class="service-name">Affiliate Marketing Assistance</div>
+      <p class="service-desc">Strategic affiliate tracking, link organization, outreach support, and performance monitoring so your passive income streams stay organized and optimized.</p>
+      <a href="#contact" class="service-link">Inquire ›</a>
+    </div>
+    <div class="service-card fade-in fade-in-delay-3">
+      <div class="service-icon">✈️</div>
+      <div class="service-name">Travel Planning Assistance</div>
+      <p class="service-desc">From content trips to business retreats, we handle research, itinerary building, hotel coordination, and logistics so you arrive refreshed and ready.</p>
+      <a href="#contact" class="service-link">Inquire ›</a>
+    </div>
+    <div class="service-card fade-in">
+      <div class="service-icon">📦</div>
+      <div class="service-name">Digital Product Support</div>
+      <p class="service-desc">From uploading and updating to customer delivery and tech troubleshooting, we keep your digital products running smoothly behind the scenes.</p>
+      <a href="#contact" class="service-link">Inquire ›</a>
+    </div>
+    <div class="service-card fade-in fade-in-delay-1">
+      <div class="service-icon">👥</div>
+      <div class="service-name">Facebook Group Management</div>
+      <p class="service-desc">Active, engaged community management — approvals, post scheduling, member questions, and engagement strategies to keep your group thriving.</p>
+      <a href="#contact" class="service-link">Inquire ›</a>
+    </div>
+    <div class="service-card fade-in fade-in-delay-2">
+      <div class="service-icon">💖</div>
+      <div class="service-name">Engagement Management</div>
+      <p class="service-desc">Authentic, on-brand engagement with your audience — responding to comments, DMs, and mentions to nurture relationships and grow your community organically.</p>
+      <a href="#contact" class="service-link">Inquire ›</a>
+    </div>
+    <div class="service-card fade-in fade-in-delay-3">
+      <div class="service-icon">📋</div>
+      <div class="service-name">Administrative Assistance</div>
+      <p class="service-desc">Data entry, research, document prep, task management, and the hundred other behind-the-scenes details that keep your business running like clockwork.</p>
+      <a href="#contact" class="service-link">Inquire ›</a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<div class="cta-banner">
+  <h2 class="cta-banner-title">Ready to <em>Reclaim Your Time</em> & Scale?</h2>
+  <p class="cta-banner-sub">Not sure which services are right for you? Let's chat on a complimentary discovery call.</p>
+  <div class="cta-banner-buttons">
+    <a href="#contact" class="btn-primary">✦ Book Your Free Discovery Call</a>
+    <a href="#pricing" class="btn-white">View Packages</a>
+  </div>
+</div>
+
+<!-- ===== PRICING ===== -->
+<section id="pricing">
+  <div class="pricing-header">
+    <span class="section-label">Investment</span>
+    <h2 class="section-title fade-in">Packages as Refined<br>as Your <em>Brand</em></h2>
+    <p class="section-subtitle fade-in fade-in-delay-1">Transparent, flexible, and built to grow with you. All packages include onboarding, a dedicated point of contact, and our signature luxury service standard.</p>
+  </div>
+
+  <div class="pricing-grid">
+    <!-- STARTER -->
+    <div class="pricing-card standard fade-in">
+      <span class="pricing-tier">Starter</span>
+      <div class="pricing-name">The Refresh</div>
+      <p class="pricing-tagline">For the entrepreneur who's ready to get organized and build her online presence with intention.</p>
+      <div class="pricing-amount">
+        <span class="price-currency">$</span>
+        <span class="price-number">XXX</span>
+        <span class="price-period">/ mo</span>
+      </div>
+      <p class="pricing-placeholder">Custom pricing available · Contact for details</p>
+      <div class="pricing-divider"></div>
+      <ul class="pricing-features">
+        <li><span class="feature-check">✓</span> Up to 12 social media posts/month</li>
+        <li><span class="feature-check">✓</span> Content calendar creation</li>
+        <li><span class="feature-check">✓</span> Basic Canva graphics (4/month)</li>
+        <li><span class="feature-check">✓</span> Email inbox management</li>
+        <li><span class="feature-check">✓</span> Weekly check-in calls</li>
+        <li><span class="feature-check">✓</span> Onboarding & brand audit</li>
+        <li><span class="feature-check">✓</span> Dedicated client portal access</li>
+      </ul>
+      <a href="#contact" class="btn-outline" style="width:100%;justify-content:center;">Get Started</a>
+    </div>
+
+    <!-- FEATURED -->
+    <div class="pricing-card featured fade-in fade-in-delay-1">
+      <div class="popular-badge">✦ Most Popular</div>
+      <span class="pricing-tier">Growth</span>
+      <div class="pricing-name">The Expansion</div>
+      <p class="pricing-tagline">For the growing CEO who needs consistent, high-quality support across her platforms and business.</p>
+      <div class="pricing-amount">
+        <span class="price-currency">$</span>
+        <span class="price-number">XXX</span>
+        <span class="price-period">/ mo</span>
+      </div>
+      <p class="pricing-placeholder">Custom pricing available · Contact for details</p>
+      <div class="pricing-divider"></div>
+      <ul class="pricing-features">
+        <li><span class="feature-check">✓</span> Up to 20 social media posts/month</li>
+        <li><span class="feature-check">✓</span> Full content strategy & planning</li>
+        <li><span class="feature-check">✓</span> Canva graphics (10/month)</li>
+        <li><span class="feature-check">✓</span> Email & calendar management</li>
+        <li><span class="feature-check">✓</span> Community & engagement management</li>
+        <li><span class="feature-check">✓</span> Customer support handling</li>
+        <li><span class="feature-check">✓</span> Bi-weekly strategy calls</li>
+        <li><span class="feature-check">✓</span> Analytics & monthly reporting</li>
+        <li><span class="feature-check">✓</span> Priority response (24-hr turnaround)</li>
+      </ul>
+      <a href="#contact" class="btn-primary" style="width:100%;justify-content:center;">Get Started</a>
+    </div>
+
+    <!-- CEO -->
+    <div class="pricing-card standard fade-in fade-in-delay-2">
+      <span class="pricing-tier">CEO</span>
+      <div class="pricing-name">The Empire</div>
+      <p class="pricing-tagline">For the established brand who demands full-suite, white-glove support and a true strategic partner.</p>
+      <div class="pricing-amount">
+        <span class="price-currency">$</span>
+        <span class="price-number">XXX</span>
+        <span class="price-period">/ mo</span>
+      </div>
+      <p class="pricing-placeholder">Custom pricing available · Contact for details</p>
+      <div class="pricing-divider"></div>
+      <ul class="pricing-features">
+        <li><span class="feature-check">✓</span> Unlimited social media management</li>
+        <li><span class="feature-check">✓</span> Full content + affiliate strategy</li>
+        <li><span class="feature-check">✓</span> Unlimited Canva graphics</li>
+        <li><span class="feature-check">✓</span> Complete inbox & calendar takeover</li>
+        <li><span class="feature-check">✓</span> Digital product management</li>
+        <li><span class="feature-check">✓</span> Facebook group management</li>
+        <li><span class="feature-check">✓</span> Travel planning assistance</li>
+        <li><span class="feature-check">✓</span> Weekly strategy calls</li>
+        <li><span class="feature-check">✓</span> Same-day priority response</li>
+        <li><span class="feature-check">✓</span> Dedicated account manager</li>
+      </ul>
+      <a href="#contact" class="btn-outline" style="width:100%;justify-content:center;">Get Started</a>
+    </div>
+  </div>
+</section>
+
+<div class="gold-divider"></div>
+
+<!-- ===== TESTIMONIALS ===== -->
+<section id="testimonials">
+  <div class="testimonials-header">
+    <span class="section-label">Client Love</span>
+    <h2 class="section-title fade-in">What Our Clients<br>Are <em>Saying</em></h2>
+    <p class="section-subtitle fade-in fade-in-delay-1">Real results from real women building real businesses. We're endlessly proud of every one of them.</p>
+  </div>
+
+  <div class="testimonials-track-wrap">
+    <div class="testimonials-track">
+      <!-- Card 1 -->
+      <div class="testimonial-card">
+        <div class="testimonial-quote">"</div>
+        <p class="testimonial-text">Working with The Social Itinerary has completely transformed how I show up online. My engagement has tripled and I actually enjoy being on social media again. Worth every single penny.</p>
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-author">
+          <div class="img-placeholder author-avatar"><span style="font-size:0.7rem">👤</span></div>
+          <div>
+            <div class="author-name">Sarah M.</div>
+            <div class="author-biz">Lifestyle Coach & Course Creator</div>
+          </div>
+        </div>
+      </div>
+      <!-- Card 2 -->
+      <div class="testimonial-card">
+        <div class="testimonial-quote">"</div>
+        <p class="testimonial-text">I finally feel like a real CEO. My inbox is organized, my content is going out on time, and I'm getting DMs from dream clients every week. The Social Itinerary is a non-negotiable for me.</p>
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-author">
+          <div class="img-placeholder author-avatar"><span style="font-size:0.7rem">👤</span></div>
+          <div>
+            <div class="author-name">Jasmine R.</div>
+            <div class="author-biz">E-commerce Brand Owner</div>
+          </div>
+        </div>
+      </div>
+      <!-- Card 3 -->
+      <div class="testimonial-card">
+        <div class="testimonial-quote">"</div>
+        <p class="testimonial-text">The best investment I've made in my business this year. My content is consistent, my brand looks elevated, and I have time back in my life. Absolutely luxury-level service.</p>
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-author">
+          <div class="img-placeholder author-avatar"><span style="font-size:0.7rem">👤</span></div>
+          <div>
+            <div class="author-name">Monique T.</div>
+            <div class="author-biz">Influencer & Content Creator</div>
+          </div>
+        </div>
+      </div>
+      <!-- Card 4 -->
+      <div class="testimonial-card">
+        <div class="testimonial-quote">"</div>
+        <p class="testimonial-text">From day one, I could tell this was different. The communication is impeccable, the graphics are stunning, and everything is handled with such care. My community has grown 40% since we started.</p>
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-author">
+          <div class="img-placeholder author-avatar"><span style="font-size:0.7rem">👤</span></div>
+          <div>
+            <div class="author-name">Kezia D.</div>
+            <div class="author-biz">Wellness Entrepreneur</div>
+          </div>
+        </div>
+      </div>
+      <!-- Card 5 -->
+      <div class="testimonial-card">
+        <div class="testimonial-quote">"</div>
+        <p class="testimonial-text">I used to spend 3 hours a day on admin and social. Now I spend that time on my clients and creative work. The Social Itinerary didn't just save my time — they saved my sanity.</p>
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-author">
+          <div class="img-placeholder author-avatar"><span style="font-size:0.7rem">👤</span></div>
+          <div>
+            <div class="author-name">Brianna L.</div>
+            <div class="author-biz">Luxury Wedding Photographer</div>
+          </div>
+        </div>
+      </div>
+      <!-- Card 6 -->
+      <div class="testimonial-card">
+        <div class="testimonial-quote">"</div>
+        <p class="testimonial-text">The Canva graphics alone are worth it. Everything looks so polished and on-brand. But beyond visuals, the strategy and consistency have helped me land my biggest brand partnerships yet.</p>
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-author">
+          <div class="img-placeholder author-avatar"><span style="font-size:0.7rem">👤</span></div>
+          <div>
+            <div class="author-name">Aisha P.</div>
+            <div class="author-biz">Digital Product Creator</div>
+          </div>
+        </div>
+      </div>
+      <!-- Duplicate for seamless loop -->
+      <div class="testimonial-card">
+        <div class="testimonial-quote">"</div>
+        <p class="testimonial-text">Working with The Social Itinerary has completely transformed how I show up online. My engagement has tripled and I actually enjoy being on social media again. Worth every single penny.</p>
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-author">
+          <div class="img-placeholder author-avatar"><span style="font-size:0.7rem">👤</span></div>
+          <div>
+            <div class="author-name">Sarah M.</div>
+            <div class="author-biz">Lifestyle Coach & Course Creator</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-quote">"</div>
+        <p class="testimonial-text">I finally feel like a real CEO. My inbox is organized, my content is going out on time, and I'm getting DMs from dream clients every week. The Social Itinerary is a non-negotiable for me.</p>
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-author">
+          <div class="img-placeholder author-avatar"><span style="font-size:0.7rem">👤</span></div>
+          <div>
+            <div class="author-name">Jasmine R.</div>
+            <div class="author-biz">E-commerce Brand Owner</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-quote">"</div>
+        <p class="testimonial-text">The best investment I've made in my business this year. My content is consistent, my brand looks elevated, and I have time back in my life. Absolutely luxury-level service.</p>
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-author">
+          <div class="img-placeholder author-avatar"><span style="font-size:0.7rem">👤</span></div>
+          <div>
+            <div class="author-name">Monique T.</div>
+            <div class="author-biz">Influencer & Content Creator</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-quote">"</div>
+        <p class="testimonial-text">From day one, I could tell this was different. The communication is impeccable, the graphics are stunning, and everything is handled with such care. My community has grown 40% since we started.</p>
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-author">
+          <div class="img-placeholder author-avatar"><span style="font-size:0.7rem">👤</span></div>
+          <div>
+            <div class="author-name">Kezia D.</div>
+            <div class="author-biz">Wellness Entrepreneur</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-quote">"</div>
+        <p class="testimonial-text">I used to spend 3 hours a day on admin and social. Now I spend that time on my clients and creative work. The Social Itinerary didn't just save my time — they saved my sanity.</p>
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-author">
+          <div class="img-placeholder author-avatar"><span style="font-size:0.7rem">👤</span></div>
+          <div>
+            <div class="author-name">Brianna L.</div>
+            <div class="author-biz">Luxury Wedding Photographer</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-quote">"</div>
+        <p class="testimonial-text">The Canva graphics alone are worth it. Everything looks so polished and on-brand. But beyond visuals, the strategy and consistency have helped me land my biggest brand partnerships yet.</p>
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-author">
+          <div class="img-placeholder author-avatar"><span style="font-size:0.7rem">👤</span></div>
+          <div>
+            <div class="author-name">Aisha P.</div>
+            <div class="author-biz">Digital Product Creator</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="gold-divider"></div>
+
+<!-- ===== PORTFOLIO ===== -->
+<section id="portfolio">
+  <div class="portfolio-header">
+    <span class="section-label">Our Work</span>
+    <h2 class="section-title fade-in">Real Brands. Real <em>Results.</em></h2>
+    <p class="section-subtitle fade-in fade-in-delay-1">A glimpse into the transformations, content, and growth we've helped create for our clients.</p>
+  </div>
+
+  <div class="portfolio-grid">
+    <div class="portfolio-item portfolio-item-1">
+      <div class="img-placeholder" style="height:100%;min-height:500px;border-radius:16px;">
+        <div class="img-placeholder-icon">📊</div>
+        <div class="img-placeholder-text">Client Social Media Transformation</div>
+      </div>
+      <div class="portfolio-overlay"><span class="portfolio-overlay-text">Before & After Growth Story</span></div>
+    </div>
+    <div class="portfolio-item">
+      <div class="img-placeholder" style="min-height:240px;border-radius:16px;">
+        <div class="img-placeholder-icon">🎨</div>
+        <div class="img-placeholder-text">Canva Design Work</div>
+      </div>
+      <div class="portfolio-overlay"><span class="portfolio-overlay-text">Brand Graphics Suite</span></div>
+    </div>
+    <div class="portfolio-item">
+      <div class="img-placeholder" style="min-height:240px;border-radius:16px;">
+        <div class="img-placeholder-icon">📈</div>
+        <div class="img-placeholder-text">Analytics Screenshot</div>
+      </div>
+      <div class="portfolio-overlay"><span class="portfolio-overlay-text">Growth Analytics</span></div>
+    </div>
+    <div class="portfolio-item">
+      <div class="img-placeholder" style="min-height:240px;border-radius:16px;">
+        <div class="img-placeholder-icon">📱</div>
+        <div class="img-placeholder-text">Content Mockup</div>
+      </div>
+      <div class="portfolio-overlay"><span class="portfolio-overlay-text">Instagram Feed Curation</span></div>
+    </div>
+    <div class="portfolio-item">
+      <div class="img-placeholder" style="min-height:240px;border-radius:16px;">
+        <div class="img-placeholder-icon">✨</div>
+        <div class="img-placeholder-text">Brand Visual</div>
+      </div>
+      <div class="portfolio-overlay"><span class="portfolio-overlay-text">Engagement Results</span></div>
+    </div>
+  </div>
+
+  <div class="portfolio-stats">
+    <div class="stat-card fade-in">
+      <span class="stat-number">500K+</span>
+      <span class="stat-label">Impressions Generated</span>
+    </div>
+    <div class="stat-card fade-in fade-in-delay-1">
+      <span class="stat-number">40%</span>
+      <span class="stat-label">Avg. Engagement Lift</span>
+    </div>
+    <div class="stat-card fade-in fade-in-delay-2">
+      <span class="stat-number">200+</span>
+      <span class="stat-label">Graphics Created</span>
+    </div>
+    <div class="stat-card fade-in fade-in-delay-3">
+      <span class="stat-number">50+</span>
+      <span class="stat-label">Brands Supported</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== WHY CHOOSE US ===== -->
+<section id="why-us">
+  <div class="why-us-inner">
+    <div class="why-us-content">
+      <span class="section-label">Why The Social Itinerary</span>
+      <h2 class="section-title fade-in">The Difference Is in the <em>Details</em></h2>
+      <p class="why-us-body fade-in">We don't offer cookie-cutter VA services. The Social Itinerary was built from the ground up to serve ambitious, creative women who deserve more than just task completion — they deserve a partner who truly understands their vision and works tirelessly to bring it to life.</p>
+      <p class="why-us-body fade-in fade-in-delay-1">From the way we communicate to the quality of every deliverable, our standard is luxury — because you and your brand deserve nothing less.</p>
+      <a href="#contact" class="btn-primary fade-in fade-in-delay-2">✦ Let's Work Together</a>
+      <div class="why-us-grid" style="margin-top: 2.5rem;">
+        <div class="why-card fade-in">
+          <div class="why-icon">💎</div>
+          <div class="why-title">Premium Quality</div>
+          <p class="why-desc">Every deliverable meets a luxury standard. We never cut corners, rush, or settle for "good enough."</p>
+        </div>
+        <div class="why-card fade-in fade-in-delay-1">
+          <div class="why-icon">📡</div>
+          <div class="why-title">Always Communicating</div>
+          <p class="why-desc">Transparent, proactive updates so you always know what's done, what's coming, and what's next.</p>
+        </div>
+        <div class="why-card fade-in fade-in-delay-2">
+          <div class="why-icon">⏱️</div>
+          <div class="why-title">Time-Saving</div>
+          <p class="why-desc">Our clients reclaim an average of 15+ hours per week — time they pour back into their genius work.</p>
+        </div>
+        <div class="why-card fade-in fade-in-delay-3">
+          <div class="why-icon">🌱</div>
+          <div class="why-title">Growth-Focused</div>
+          <p class="why-desc">Everything we do is tied to your goals. We track, measure, and optimize for real business growth.</p>
+        </div>
+        <div class="why-card fade-in">
+          <div class="why-icon">🎯</div>
+          <div class="why-title">Strategic Thinking</div>
+          <p class="why-desc">We don't just execute tasks — we bring strategy, ideas, and creative solutions to every project.</p>
+        </div>
+        <div class="why-card fade-in fade-in-delay-1">
+          <div class="why-icon">🤝</div>
+          <div class="why-title">True Partnership</div>
+          <p class="why-desc">We invest in your success as if it were our own. Your wins are our wins — always and completely.</p>
+        </div>
+      </div>
+    </div>
+    <div class="why-visual fade-in">
+      <div class="img-placeholder why-main-img">
+        <div class="img-placeholder-icon">💻</div>
+        <div class="img-placeholder-text">Desk / Lifestyle Photo</div>
+      </div>
+      <div class="why-badge">
+        <div class="why-badge-icon">⏰</div>
+        <div class="why-badge-num">15+ hrs</div>
+        <div class="why-badge-text">Saved per week, on average</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="gold-divider"></div>
+
+<!-- ===== FAQ ===== -->
+<section id="faq">
+  <div class="faq-inner">
+    <div class="faq-sidebar">
+      <span class="section-label">Got Questions?</span>
+      <h2 class="section-title fade-in">Everything You<br>Need to <em>Know</em></h2>
+      <p class="section-subtitle fade-in fade-in-delay-1">We believe in full transparency and clear communication from day one. Here are the most common questions from future clients.</p>
+      <div class="img-placeholder faq-sidebar-img">
+        <div class="img-placeholder-icon">📖</div>
+        <div class="img-placeholder-text">Brand Photo</div>
+      </div>
+    </div>
+
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          How does the onboarding process work?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Our onboarding process begins with a discovery call where we learn everything about your brand, goals, and voice. After signing, you'll receive a tailored welcome questionnaire, a shared client portal, and a brand audit. We aim to be fully operational within 3–5 business days of signing your contract.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          What is the turnaround time for deliverables?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Standard turnaround is 24–48 business hours for most tasks. Growth and CEO package clients enjoy priority 24-hour (and same-day) turnaround. Canva graphics are typically delivered within 48 hours of request. Rush services are available upon request and subject to availability.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          How do we communicate day-to-day?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">We use a dedicated client portal (Trello/Notion/ClickUp — based on your preference) plus email and a secure messaging platform. You'll always have direct access to your dedicated assistant. We do not communicate via personal social media DMs for business matters.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          What payment methods do you accept?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">We accept all major credit and debit cards via Stripe, as well as PayPal, Venmo, Cash App, and ACH bank transfer. All packages are billed monthly, with payment due on the 1st of each month. A 50% deposit is required to reserve your start date.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Do you offer monthly retainers or project-based work?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Our core services are offered on monthly retainer packages, as this allows us to provide the consistent, deep-level support your brand deserves. We do occasionally offer project-based work (e.g., a one-time content batch or Canva graphics package). Contact us for custom project quotes.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          How many revisions do I get on graphics and content?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">All packages include 2 rounds of revisions on Canva graphics and content. Additional revisions are available at a flat rate. We take the time upfront to understand your brand deeply, which means revisions are rare — our clients love their first drafts.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Is there a minimum commitment period?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">We require a minimum 2-month commitment for all retainer packages. This ensures you have enough time to experience real results and allows us to fully integrate into your brand. After your initial period, you may continue month-to-month or upgrade your package at any time.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          What if I want to upgrade or change my package?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">Upgrades can be made at any time — simply notify us 7 days before your next billing cycle and we'll adjust your package accordingly. Downgrades are honored at the next billing cycle with 14 days' notice. We love celebrating your growth with you as you level up!</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONTACT ===== -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="contact-info">
+      <span class="section-label">Get In Touch</span>
+      <h2 class="section-title fade-in">Let's Build<br>Something <em>Beautiful</em></h2>
+      <p class="section-subtitle fade-in fade-in-delay-1">Ready to reclaim your time, elevate your brand, and finally feel supported? We'd love to connect. Fill out the form or reach us directly below.</p>
+
+      <div class="contact-details fade-in fade-in-delay-2">
+        <a class="contact-detail-item" href="mailto:hello@thesocialitinerary.com">
+          <div class="contact-detail-icon">✉️</div>
+          <div>
+            <span class="contact-detail-label">Email Us</span>
+            <span class="contact-detail-value">hello@thesocialitinerary.com</span>
+          </div>
+        </a>
+        <a class="contact-detail-item" href="https://instagram.com/thesocialitinerary" target="_blank">
+          <div class="contact-detail-icon">📸</div>
+          <div>
+            <span class="contact-detail-label">Instagram</span>
+            <span class="contact-detail-value">@thesocialitinerary</span>
+          </div>
+        </a>
+        <a class="contact-detail-item" href="https://facebook.com/thesocialitinerary" target="_blank">
+          <div class="contact-detail-icon">👥</div>
+          <div>
+            <span class="contact-detail-label">Facebook</span>
+            <span class="contact-detail-value">The Social Itinerary</span>
+          </div>
+        </a>
+        <a class="contact-detail-item" href="#contact">
+          <div class="contact-detail-icon">📅</div>
+          <div>
+            <span class="contact-detail-label">Book a Call</span>
+            <span class="contact-detail-value">Schedule a complimentary discovery call</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="social-links fade-in fade-in-delay-3">
+        <a href="#" class="social-link" aria-label="Instagram">📸</a>
+        <a href="#" class="social-link" aria-label="Facebook">👥</a>
+        <a href="#" class="social-link" aria-label="Pinterest">📌</a>
+        <a href="#" class="social-link" aria-label="TikTok">🎵</a>
+      </div>
+    </div>
+
+    <div class="contact-form fade-in fade-in-delay-1">
+      <div class="form-title">Book a Discovery Call</div>
+      <p class="form-subtitle">Tell us about your brand — we can't wait to meet you.</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input type="text" class="form-input" placeholder="Your first name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input type="text" class="form-input" placeholder="Your last name">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-input" placeholder="hello@yourbrand.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Business / Brand Name</label>
+        <input type="text" class="form-input" placeholder="Your brand name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Services You're Interested In</label>
+        <select class="form-select">
+          <option value="">Select a service...</option>
+          <option>Social Media Management</option>
+          <option>Content Planning</option>
+          <option>Email Management</option>
+          <option>Full CEO Package</option>
+          <option>Multiple Services</option>
+          <option>Not Sure Yet — Let's Chat!</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tell Us About Your Brand</label>
+        <textarea class="form-textarea" placeholder="Share a little about your business, your goals, and what support you're looking for..."></textarea>
+      </div>
+      <button class="btn-primary form-submit" onclick="handleFormSubmit(event)">✦ Send My Inquiry</button>
+    </div>
+  </div>
+</section>
+
+<div class="gold-divider"></div>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <span class="footer-brand-logo">The Social Itinerary</span>
+      <p class="footer-brand-desc">Luxury virtual assistance for women building soft, successful, and beautifully supported lives. Your brand deserves a team as passionate as you are.</p>
+      <div class="footer-social">
+        <a href="#" class="footer-social-link" aria-label="Instagram">📸</a>
+        <a href="#" class="footer-social-link" aria-label="Facebook">👥</a>
+        <a href="#" class="footer-social-link" aria-label="Pinterest">📌</a>
+        <a href="#" class="footer-social-link" aria-label="TikTok">🎵</a>
+      </div>
+    </div>
+
+    <div>
+      <div class="footer-col-title">Services</div>
+      <ul class="footer-links">
+        <li><a href="#services">Social Media Management</a></li>
+        <li><a href="#services">Content Planning</a></li>
+        <li><a href="#services">Email Management</a></li>
+        <li><a href="#services">Canva Graphics</a></li>
+        <li><a href="#services">Calendar Management</a></li>
+        <li><a href="#services">Admin Assistance</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="footer-col-title">Company</div>
+      <ul class="footer-links">
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#portfolio">Portfolio</a></li>
+        <li><a href="#testimonials">Client Love</a></li>
+        <li><a href="#pricing">Packages</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="footer-col-title">Let's Connect</div>
+      <ul class="footer-links">
+        <li><a href="mailto:hello@thesocialitinerary.com">Email Us</a></li>
+        <li><a href="#contact">Book a Discovery Call</a></li>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">Facebook</a></li>
+        <li><a href="#">Pinterest</a></li>
+        <li><a href="#">TikTok</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 The Social Itinerary. All rights reserved. Designed with luxury in mind.</span>
+    <span class="footer-tagline">Elevating brands, one detail at a time.</span>
+  </div>
+</footer>
+
+<script>
+  // LOADER
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('loader').classList.add('hidden');
+    }, 2200);
+  });
+
+  // NAV SCROLL
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // MOBILE NAV
+  function openNav() { document.getElementById('navOverlay').classList.add('open'); }
+  function closeNav() { document.getElementById('navOverlay').classList.remove('open'); }
+
+  // FADE IN OBSERVER
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(el => {
+      if (el.isIntersecting) {
+        el.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // FAQ
+  function toggleFaq(btn) {
+    const item = btn.parentElement;
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+  }
+
+  // FORM
+  function handleFormSubmit(e) {
+    e.preventDefault();
+    const btn = e.target;
+    const orig = btn.innerHTML;
+    btn.innerHTML = '✓ Inquiry Sent!';
+    btn.style.background = 'linear-gradient(135deg, #a8843a, #c9a96e)';
+    setTimeout(() => {
+      btn.innerHTML = orig;
+      btn.style.background = '';
+    }, 3500);
+  }
+</script>
+</body>
+</html>
